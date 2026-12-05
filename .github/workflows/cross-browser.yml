@@ -1,0 +1,85 @@
+name: Cross-browser
+
+# Backlog P1-3 (owner direction 2 Dec 2026, A-1202-1915): the core journeys on WebKit (Safari engine) and Firefox.
+# A separate workflow, so its results are reported on their own and never change the main CI result. Like CI, it
+# runs only in the clean public copy (free runners), never in the private repository unless PRIVATE_CI is "on".
+# Demo data and a throwaway local Supabase only; no secrets, no hosted services.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # TEMPORARY BROWSER PIN (owner approval A-1203-0625, 3 Dec 2026; docs/120). Firefox runs on the Firefox 157.0 build
+  # shipped with this Playwright version, because the Firefox 159.0 build (Playwright 1.65.x) crashes on the runners.
+  # WebKit is not pinned. The weekly "Firefox current build" workflow tries newer builds; remove this pin when one passes.
+  FIREFOX_PIN_PLAYWRIGHT: "1.64.1"
+
+concurrency:
+  group: cross-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    if: ${{ !github.event.repository.private || vars.PRIVATE_CI == 'on' }}
+    # 22.04 is the image Playwright's browser builds are most tested on (the Firefox 159.0 crash happens on 22.04 and 24.04).
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase and rebuild the database from migrations
+        run: |
+          pnpm exec supabase start
+          pnpm exec supabase db reset --local
+          node scripts/write-local-env.mjs
+      - run: pnpm build
+      - name: Install WebKit
+        run: pnpm exec playwright install --with-deps webkit
+      # A virtual screen, so the browsers can run with a real window (see the config).
+      - name: WebKit (Safari engine) journeys
+        run: xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=webkit-iphone
+        env:
+          CI: "true"
+      # Firefox runs on the Firefox 157.0 build that ships with Playwright 1.64.1, not the Firefox 159.0 build (1572)
+      # that ships with the project's Playwright 1.65.x. On GitHub's Ubuntu runners every Firefox 159.0 build-1572
+      # content process that crashed did so at the same address in libxul.so with a null write (kernel log:
+      # "segfault at 0 ... error 6 in libxul.so"), on signed-in pages, whatever the sandbox, site-isolation or JIT
+      # settings. Firefox 157.0 passed the whole suite with no crash (exp/ff-crash runs, 3 Dec 2026; docs/14).
+      # This is a browser-build crash, not an app failure; no test is skipped or changed. Each Playwright upgrade:
+      # try the new Firefox build here first and remove this pin as soon as it passes.
+      - name: Firefox journeys (TEMPORARY PIN, Firefox 157.0 via Playwright 1.64.1, see env and docs/120)
+        run: |
+          pnpm add -D "@playwright/test@$FIREFOX_PIN_PLAYWRIGHT"
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps firefox
+          xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+          # Browser start-up and crash messages, so a "Page crashed" failure can be diagnosed from the log.
+          DEBUG: pw:browser
+      - name: Kernel log (browser process crashes)
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: Show what each failed page looked like
+        if: failure()
+        run: |
+          for f in test-results/*/error-context.md; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; head -c 4000 "$f"; echo; echo "::endgroup::"
+          done
+      # On a failure, keep what each failing test saw (page snapshot and screenshot), for 7 days.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser-results
+          path: test-results/
+          retention-days: 7

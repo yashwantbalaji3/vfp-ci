@@ -1,0 +1,174 @@
+{
+ "id": "first-inclusion-2026-11-30",
+ "purpose": "First member-inclusion batch (A-1130-2058 part 3, approved conditionally by A-1201-1449; docs/112). Recording inclusion decisions only: members see nothing while the member beta switch is off; nothing is published.",
+ "approval": "A-1201-1449",
+ "approvedAt": "2026-12-01T14:49:03Z",
+ "ownerWords": "I approve recording the first 18 meals for inclusion only after a final validation that each record has applicable dietary evidence, a current and correctly associated source, no unresolved ingredient contradiction, and the correct branch identity. ... If any meal fails these safeguards, exclude it and report the revised batch count rather than including it.",
+ "meals": [
+  {
+   "place": "India Quality Restaurant",
+   "area": "fenway_kenmore",
+   "dish": "Aloo Matar",
+   "price": "13.95",
+   "checkedOn": "2026-11-18",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "India Quality Restaurant",
+   "area": "fenway_kenmore",
+   "dish": "Coconut Bhartha",
+   "price": "14.50",
+   "checkedOn": "2026-11-18",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "India Quality Restaurant",
+   "area": "fenway_kenmore",
+   "dish": "Makki Mushroom Curry",
+   "price": "14.50",
+   "checkedOn": "2026-11-18",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "Cafe Landwer (Back Bay)",
+   "area": "back_bay",
+   "dish": "Vegan burger",
+   "price": "19.00",
+   "checkedOn": "2026-11-20",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "Cafe Landwer (Back Bay)",
+   "area": "back_bay",
+   "dish": "Vegan meatballs",
+   "price": "19.00",
+   "checkedOn": "2026-11-20",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "Cafe Landwer (Cleveland Circle)",
+   "area": "allston_brighton",
+   "dish": "Vegan burger",
+   "price": "19.00",
+   "checkedOn": "2026-11-20",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "Cafe Landwer (Cleveland Circle)",
+   "area": "allston_brighton",
+   "dish": "Vegan meatballs",
+   "price": "19.00",
+   "checkedOn": "2026-11-20",
+   "diets": [
+    "vegan",
+    "vegetarian"
+   ]
+  },
+  {
+   "place": "Brown Sugar Cafe",
+   "area": "allston_brighton",
+   "dish": "Vegetable Curry",
+   "price": "18.50",
+   "checkedOn": "2026-11-18",
+   "diets": [
+    "vegetarian"
+   ]
+  }
+ ],
+ "validation": {
+  "checkedAt": "2026-12-01",
+  "passed": 8,
+  "excluded": 10,
+  "report": "docs/112 section 1"
+ },
+ "excluded": [
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Avocado Bacon Cobb",
+   "price": "11.45",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Baja Taco",
+   "price": "4.45",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Buddha Brunch Bowl",
+   "price": "18.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Caesar Crunch Salad",
+   "price": "7.45",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Cauliflower Taco",
+   "price": "4.45",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Chipotle Black Bean Burger",
+   "price": "12.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Far East Thai Bowl",
+   "price": "18.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Homestyle Crispy Chik’n",
+   "price": "14.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Kimchi Steak Bowl",
+   "price": "16.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  },
+  {
+   "place": "Next Level Veggie Grill",
+   "dish": "Queso Chik’n Smothered Burrito",
+   "price": "16.95",
+   "checkedOn": "2026-11-18",
+   "reason": "Branch association of the price not established: the saved menu is the brand's page for every location and does not say its prices apply at 57 JFK St (the per-branch price rule of P-106-2). Diet evidence stays vegetarian-only (P-106-1)."
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "approval": "A-1130-1838",
+ "approvedAt": "2026-11-30T18:38:55Z",
+ "summary": "Owner directive 30 Nov 2026 18:38 UTC, decision 5: The Hummus Shop shows 37 Charles St, the address its own page prints; 37A Charles St stays as the City licence and Overture evidence. One location, no duplicate record, identity decisions unchanged.",
+ "decisions": [
+  {
+   "place": "The Hummus Shop, Beacon Hill",
+   "candidate": { "source_key": "boston_food_licenses", "external_id": "29153:hummus-shop-beacon-hill" },
+   "identity": null,
+   "note": "Owner decision 30 Nov 2026 18:38 UTC (A-1130-1838), decision 5: display address only.",
+   "display": {
+    "street": "37 Charles St",
+    "postcode": "02114",
+    "source_url": "https://eatjustus.com/the-hummus-shop",
+    "source_retrieved_at": "2026-11-30T10:54:18.837Z",
+    "basis": "The restaurant's own page (Just Us Foods, The Hummus Shop, saved 30 Nov 2026) prints \"37 Charles Street\". The City of Boston food licence (record 29153) and Overture give 37A Charles St; both are kept unchanged as evidence. Owner decision 30 Nov 2026 18:38 UTC (A-1130-1838)."
+   }
+  }
+ ]
+}

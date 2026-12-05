@@ -1,0 +1,75 @@
+name: Firefox current build
+
+# Controlled check for the TEMPORARY Firefox pin in cross-browser.yml (owner approval A-1203-0625; docs/120).
+# Once a week, and on demand, the full Firefox cross-browser suite runs on two unpinned Firefox builds:
+#   1. the build that ships with the project's own Playwright version (package.json), and
+#   2. the build that ships with the newest released Playwright version.
+# Each step is reported on its own. A red run here means "that Firefox build still fails"; it never changes the main
+# CI result or the pinned cross-browser result. When a build passes the whole suite with no kernel segfault, open a
+# focused PR that moves the project to it and removes FIREFOX_PIN_PLAYWRIGHT; until then, do not describe that
+# Firefox version as verified. Runs only in the clean public copy (free runners); demo data and a throwaway local
+# Supabase only; no secrets, no hosted services.
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-current
+  cancel-in-progress: false
+
+jobs:
+  firefox-current:
+    if: ${{ !github.event.repository.private || vars.PRIVATE_CI == 'on' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase and rebuild the database from migrations
+        run: |
+          pnpm exec supabase start
+          pnpm exec supabase db reset --local
+          node scripts/write-local-env.mjs
+      - run: pnpm build
+      - name: 1. Firefox from the project's Playwright version
+        id: project
+        continue-on-error: true
+        run: |
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps firefox
+          xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+      - name: Kernel log after 1
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: 2. Firefox from the newest released Playwright version
+        id: newest
+        continue-on-error: true
+        run: |
+          pnpm add -D @playwright/test@latest
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps firefox
+          xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+      - name: Kernel log after 2
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: Result
+        run: |
+          echo "project Playwright Firefox: ${{ steps.project.outcome }}"
+          echo "newest Playwright Firefox:  ${{ steps.newest.outcome }}"
+          if [ "${{ steps.project.outcome }}" != "success" ] && [ "${{ steps.newest.outcome }}" != "success" ]; then
+            echo "No unpinned Firefox build passed yet; keep the pin."; exit 1
+          fi
+          echo "An unpinned Firefox build passed the whole suite: check the kernel log above, then propose removing the pin."
