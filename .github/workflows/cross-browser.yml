@@ -1,0 +1,72 @@
+name: Cross-browser
+
+# Backlog P1-3 (owner direction 2 Dec 2026, A-1202-1915): the core journeys on WebKit (Safari engine) and Firefox.
+# A separate workflow, so its results are reported on their own and never change the main CI result. Like CI, it
+# runs only in the clean public copy (free runners), never in the private repository unless PRIVATE_CI is "on".
+# Demo data and a throwaway local Supabase only; no secrets, no hosted services.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    if: ${{ !github.event.repository.private || vars.PRIVATE_CI == 'on' }}
+    # 22.04 is the image Playwright's browser builds are most tested on.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase and rebuild the database from migrations
+        run: |
+          pnpm exec supabase start
+          pnpm exec supabase db reset --local
+          node scripts/write-local-env.mjs
+      - run: pnpm build
+      - name: Install WebKit and Firefox
+        run: |
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps webkit firefox
+      # A virtual screen, so the browsers can run with a real window (see the config).
+      - name: WebKit (Safari engine) journeys
+        run: xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=webkit-iphone
+        env:
+          CI: "true"
+      # The Firefox build that ships with the project's own Playwright. Firefox 159.0 (Playwright 1.65.x) crashed here and
+      # was replaced by a pinned 157.0 from 3 to 22 Dec 2026; docs/120 keeps that record and the pin's rollback.
+      - name: Firefox journeys
+        run: xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+          # Browser start-up and crash messages, so a "Page crashed" failure can be diagnosed from the log.
+          DEBUG: pw:browser
+      - name: Kernel log (browser process crashes)
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: Show what each failed page looked like
+        if: failure()
+        run: |
+          for f in test-results/*/error-context.md; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; head -c 4000 "$f"; echo; echo "::endgroup::"
+          done
+      # On a failure, keep what each failing test saw (page snapshot and screenshot), for 7 days.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser-results
+          path: test-results/
+          retention-days: 7

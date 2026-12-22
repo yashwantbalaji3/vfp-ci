@@ -1,0 +1,35 @@
+{
+  "approval": "A-1129-0242",
+  "approvedAt": "2026-11-29T02:42:49Z",
+  "summary": "Owner directive 29 Nov 2026 02:42 UTC, item 3.4: address reconciliation for Madras Dosa Co Seaport, NAYA Fenway and NAYA Downtown. One location each; the restaurant-facing address is displayed and the licence address stays as separate evidence. NAYA Back Bay (500 Boylston St) is a separate location and is not touched.",
+  "linkage": "City of Boston SAM address points (data.boston.gov resource 6d6cfc99-6f26-4974-bbb3-17b5dbad49a9), read 28 Nov 2026 18:01 UTC: each pair of addresses shares one BUILDING_ID and parcel (docs/101 section 7).",
+  "decisions": [
+    {
+      "place": "Madras Dosa Co, Seaport",
+      "candidate": { "source_key": "overture_places", "external_id": "1cf88e96-dcd3-491c-9b4f-1544ee1de4cc" },
+      "identity": "verify_identity",
+      "note": "Owner decision 29 Nov 2026 02:42 UTC (A-1129-0242): one location. 55 Boston Wharf Rd (the restaurant's own Seaport page) is displayed; the City licence at 99 Seaport Blvd (property 421657, same building 216292, parcel 0602643020) is kept as evidence. No duplicate location.",
+      "display": null
+    },
+    {
+      "place": "NAYA, Downtown (Summer Street)",
+      "candidate": { "source_key": "overture_places", "external_id": "0ae4e7b9-645e-496c-b542-10799d56040a" },
+      "identity": "verify_identity",
+      "note": "Owner decision 29 Nov 2026 02:42 UTC (A-1129-0242): one location. 95 Summer St (NAYA's own Summer Street page) is displayed; the City licence for the range 91-95 Summer St (property 132057, same building 221583) stays as a separate candidate, unchanged, as evidence, and keeps its possible-duplicate flag so the place is not listed twice.",
+      "display": null
+    },
+    {
+      "place": "NAYA, Fenway",
+      "candidate": { "source_key": "boston_food_licenses", "external_id": "341545:naya" },
+      "identity": "verify_identity",
+      "note": "Owner decision 29 Nov 2026 02:42 UTC (A-1129-0242): one location. The City licence at 144 Brookline Ave (range 144-180 Brookline Ave, property 341545) and NAYA's own Fenway address 1375 Boylston St (address point 417509) are in the same building (152412, parcel 2100051010). 1375 Boylston St is displayed; the licence address stays on the candidate as evidence.",
+      "display": {
+        "street": "1375 Boylston St",
+        "postcode": "02215",
+        "source_url": "https://www.eatnaya.com/location/naya-fenway/",
+        "source_retrieved_at": "2026-11-28T04:54:49Z",
+        "basis": "NAYA's own Fenway location page (saved copy, SHA-256 d99d09a68213ba2a…) gives the street address 1375 Boylston Street, Boston. City address data puts it in the same building as the licence address 144-180 Brookline Ave. Owner decision 29 Nov 2026 02:42 UTC (A-1129-0242)."
+      }
+    }
+  ]
+}

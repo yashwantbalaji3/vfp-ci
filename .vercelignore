@@ -1,0 +1,17 @@
+# Owner-only deploy kit (docs/110, A-1202-1915): upload only what the build needs. Private records, research, tests
+# and any local env file stay on the Mac. Root-anchored so nothing under src/ is affected.
+.env*
+!.env.example
+/docs/
+/progress/
+/data/
+/tests/
+/work/
+/plans/
+/reference/
+/naming/
+/design/
+/supabase/
+/*.md
+/.next*/
+/playwright*.ts

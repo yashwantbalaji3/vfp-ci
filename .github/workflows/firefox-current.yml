@@ -1,0 +1,75 @@
+name: Firefox current build
+
+# An early warning for Firefox (docs/120; first added for the 3 to 22 Dec 2026 pin). Once a week, and on demand, the full
+# Firefox cross-browser suite runs on two builds:
+#   1. the build that ships with the project's own Playwright version (package.json), and
+#   2. the build that ships with the newest released Playwright version.
+# Each step is reported on its own, and the run is red when the project's own build fails. It never changes the main CI
+# result. If only the newest build fails, hold the next Playwright upgrade until docs/120 explains why. Runs only in the
+# clean public copy (free runners); demo data and a throwaway local Supabase only; no secrets, no hosted services.
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-current
+  cancel-in-progress: false
+
+jobs:
+  firefox-current:
+    if: ${{ !github.event.repository.private || vars.PRIVATE_CI == 'on' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase and rebuild the database from migrations
+        run: |
+          pnpm exec supabase start
+          pnpm exec supabase db reset --local
+          node scripts/write-local-env.mjs
+      - run: pnpm build
+      - name: 1. Firefox from the project's Playwright version
+        id: project
+        continue-on-error: true
+        run: |
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps firefox
+          xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+      - name: Kernel log after 1
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: 2. Firefox from the newest released Playwright version
+        id: newest
+        continue-on-error: true
+        run: |
+          pnpm add -D @playwright/test@latest
+          pnpm exec playwright --version
+          pnpm exec playwright install --with-deps firefox
+          xvfb-run -a pnpm exec playwright test -c playwright.crossbrowser.config.ts --project=firefox-desktop
+        env:
+          CI: "true"
+      - name: Kernel log after 2
+        if: always()
+        run: sudo dmesg | grep -iE 'segfault|general protection|traps:' | tail -40 || true
+      - name: Result
+        run: |
+          echo "project Playwright Firefox: ${{ steps.project.outcome }}"
+          echo "newest Playwright Firefox:  ${{ steps.newest.outcome }}"
+          if [ "${{ steps.project.outcome }}" != "success" ]; then
+            echo "The Firefox build this project uses failed: see step 1 and the kernel log after it (docs/120)."; exit 1
+          fi
+          if [ "${{ steps.newest.outcome }}" != "success" ]; then
+            echo "::warning::The newest Playwright's Firefox failed. Do not upgrade Playwright until docs/120 explains why."
+          fi
